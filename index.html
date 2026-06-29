@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quarere Verum — Detecção Inteligente de Fake News</title>
+<meta name="description" content="Quarere Verum: plataforma de verificação de fatos que cruza fontes oficiais com IA generativa para te ajudar a separar o verdadeiro do falso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700;1,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#08070d;
+    --bg-1:#0e0c18;
+    --bg-2:#15101f;
+    --bg-card:#181425;
+    --line:#2a2438;
+    --line-soft:#1e1a2b;
+    --violet:#8b5cf6;
+    --violet-soft:#a78bfa;
+    --indigo:#4f46e5;
+    --verum:#34d399;
+    --verum-dim:#1c4b3c;
+    --falsum:#fb7185;
+    --falsum-dim:#4b1f29;
+    --text-0:#f4f2fb;
+    --text-1:#bdb8d1;
+    --text-2:#7f7a98;
+    --serif:'Playfair Display', serif;
+    --sans:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:
+      radial-gradient(ellipse 900px 600px at 85% -5%, rgba(139,92,246,0.18), transparent 60%),
+      radial-gradient(ellipse 700px 500px at -5% 30%, rgba(79,70,229,0.14), transparent 60%),
+      var(--bg-0);
+    color:var(--text-1);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  a{color:inherit;text-decoration:none;}
+  img{display:block;max-width:100%;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+  /* ---------- Eyebrow / labels ---------- */
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--violet-soft);
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:6px;height:6px;
+    background:var(--violet);
+    border-radius:50%;
+    box-shadow:0 0 0 4px rgba(139,92,246,0.18);
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px) saturate(140%);
+    background:rgba(8,7,13,0.72);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;max-width:1180px;margin:0 auto;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--violet),var(--indigo));
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-weight:800;font-style:italic;color:#fff;font-size:18px;
+    box-shadow:0 4px 18px rgba(139,92,246,0.35);
+  }
+  .brand-name{font-family:var(--serif);font-style:italic;font-weight:700;font-size:19px;color:var(--text-0);}
+  .brand-name span{font-style:normal;color:var(--text-2);font-family:var(--mono);font-size:10px;letter-spacing:.14em;display:block;margin-top:2px;}
+
+  nav.links{display:flex;align-items:center;gap:30px;}
+  nav.links a{
+    font-size:14px;font-weight:500;color:var(--text-1);
+    transition:color .2s;
+  }
+  nav.links a:hover{color:var(--text-0);}
+  .btn-ghost-nav{
+    border:1px solid var(--line);
+    padding:8px 16px;border-radius:8px;
+    font-size:13px !important;
+  }
+  .btn-ghost-nav:hover{border-color:var(--violet-soft);color:var(--text-0) !important;}
+
+  @media (max-width:760px){ nav.links{display:none;} }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 24px;border-radius:9px;
+    font-weight:600;font-size:14.5px;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--violet),var(--indigo));
+    color:#fff;
+    box-shadow:0 8px 24px rgba(139,92,246,0.35);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(139,92,246,0.45);}
+  .btn-secondary{
+    border:1px solid var(--line);
+    color:var(--text-0);
+    background:rgba(255,255,255,0.02);
+  }
+  .btn-secondary:hover{border-color:var(--violet-soft);transform:translateY(-2px);}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding:120px 0 100px;
+    display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;
+  }
+  .hero h1{
+    font-family:var(--serif);font-style:italic;font-weight:800;
+    font-size:clamp(40px,6vw,68px);
+    line-height:1.05;
+    color:var(--text-0);
+    margin:22px 0 22px;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 em{
+    font-style:italic;
+    background:linear-gradient(135deg,var(--violet-soft),#c4b5fd);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lede{font-size:17px;color:var(--text-1);max-width:520px;margin-bottom:34px;}
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:38px;}
+
+  .trust-row{display:flex;gap:26px;flex-wrap:wrap;}
+  .trust-row .stat{font-family:var(--mono);font-size:12.5px;color:var(--text-2);}
+  .trust-row .stat b{color:var(--text-0);font-size:13px;}
+
+  /* ---------- Verdict signature element ---------- */
+  .verdict-stage{
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    height:380px;
+  }
+  .verdict-card{
+    width:280px;height:280px;
+    position:relative;
+    perspective:1400px;
+  }
+  .verdict-face{
+    position:absolute;inset:0;
+    border-radius:28px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    backface-visibility:hidden;
+    border:1px solid var(--line);
+    animation:flip 7s infinite cubic-bezier(.6,.05,.3,1);
+  }
+  .verdict-face.front{
+    background:linear-gradient(160deg, rgba(52,211,153,0.14), rgba(20,18,30,0.6));
+    box-shadow:0 0 0 1px rgba(52,211,153,0.18) inset, 0 30px 60px rgba(52,211,153,0.08);
+  }
+  .verdict-face.back{
+    background:linear-gradient(160deg, rgba(251,113,133,0.14), rgba(20,18,30,0.6));
+    transform:rotateY(180deg);
+    box-shadow:0 0 0 1px rgba(251,113,133,0.18) inset, 0 30px 60px rgba(251,113,133,0.08);
+    animation:flipBack 7s infinite cubic-bezier(.6,.05,.3,1);
+  }
+  @keyframes flip{
+    0%,38%{transform:rotateY(0deg);}
+    50%,88%{transform:rotateY(180deg);}
+    100%{transform:rotateY(360deg);}
+  }
+  @keyframes flipBack{
+    0%,38%{transform:rotateY(180deg);}
+    50%,88%{transform:rotateY(360deg);}
+    100%{transform:rotateY(540deg);}
+  }
+  .verdict-icon{font-size:54px;line-height:1;margin-bottom:14px;}
+  .verdict-face.front .verdict-icon{color:var(--verum);}
+  .verdict-face.back .verdict-icon{color:var(--falsum);}
+  .verdict-word{font-family:var(--serif);font-style:italic;font-weight:700;font-size:26px;color:var(--text-0);}
+  .verdict-sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--text-2);margin-top:6px;}
+  .verdict-ring{
+    position:absolute;inset:-30px;
+    border:1px dashed var(--line);
+    border-radius:50%;
+    animation:spin 30s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr;padding-top:60px;}
+    .verdict-stage{height:280px;}
+  }
+
+  /* ---------- Section shells ---------- */
+  section{padding:100px 0;position:relative;}
+  .section-head{max-width:640px;margin-bottom:56px;}
+  .section-head h2{
+    font-family:var(--serif);font-style:italic;font-weight:700;
+    font-size:clamp(28px,3.4vw,40px);
+    color:var(--text-0);margin-top:14px;
+  }
+  .section-head p{margin-top:14px;font-size:15.5px;color:var(--text-1);}
+
+  .divider{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:0;margin:0;
+  }
+  .divider .dline{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--line),transparent);}
+  .divider .dtoken{
+    font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--text-2);
+    border:1px solid var(--line);padding:6px 12px;border-radius:20px;
+  }
+
+  /* ---------- O problema ---------- */
+  .problem{background:linear-gradient(180deg,transparent, rgba(139,92,246,0.04), transparent);}
+  .problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:50px;align-items:start;}
+  .problem-grid p{font-size:16px;color:var(--text-1);}
+  .problem-grid p + p{margin-top:16px;}
+  .problem-stats{display:grid;gap:18px;}
+  .stat-card{
+    border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+    background:var(--bg-card);
+  }
+  .stat-card .num{font-family:var(--serif);font-style:italic;font-weight:800;font-size:38px;color:var(--text-0);}
+  .stat-card .num span{color:var(--violet-soft);}
+  .stat-card .lbl{font-size:13px;color:var(--text-2);margin-top:6px;}
+
+  @media (max-width:860px){ .problem-grid{grid-template-columns:1fr;} }
+
+  /* ---------- Como funciona ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .step{
+    background:var(--bg-card);border:1px solid var(--line);
+    border-radius:18px;padding:32px 26px;
+    position:relative;
+    transition:transform .25s, border-color .25s;
+  }
+  .step:hover{transform:translateY(-6px);border-color:var(--violet-soft);}
+  .step .idx{
+    font-family:var(--mono);font-size:12px;color:var(--violet-soft);
+    letter-spacing:.12em;margin-bottom:18px;display:block;
+  }
+  .step h3{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--text-0);margin-bottom:10px;}
+  .step p{font-size:14.5px;color:var(--text-1);}
+  .step-connector{
+    position:absolute;top:50%;right:-28px;color:var(--line);font-size:20px;
+  }
+  @media (max-width:860px){
+    .steps{grid-template-columns:1fr;}
+    .step-connector{display:none;}
+  }
+
+  /* ---------- Screenshots ---------- */
+  .shots{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:stretch;}
+  .shot-card{
+    border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    background:var(--bg-card);
+    display:flex;flex-direction:column;
+  }
+  .shot-card .frame{padding:14px 14px 0;}
+  .shot-card .frame-bar{
+    display:flex;gap:6px;padding:0 6px 10px;
+  }
+  .frame-bar span{width:9px;height:9px;border-radius:50%;background:var(--line);}
+  .shot-card img{border-radius:10px 10px 0 0;border:1px solid var(--line-soft);}
+  .shot-caption{padding:18px 22px 22px;}
+  .shot-caption .tag{
+    font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--violet-soft);
+    text-transform:uppercase;
+  }
+  .shot-caption h4{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--text-0);margin:6px 0 6px;}
+  .shot-caption p{font-size:13.5px;color:var(--text-2);}
+  @media (max-width:900px){ .shots{grid-template-columns:1fr;} }
+
+  /* ---------- Stack ---------- */
+  .stack-row{display:flex;flex-wrap:wrap;gap:14px;}
+  .pill{
+    display:flex;align-items:center;gap:10px;
+    border:1px solid var(--line);border-radius:11px;
+    padding:14px 18px;background:var(--bg-card);
+    font-size:13.5px;color:var(--text-0);font-weight:500;
+  }
+  .pill .dot{width:8px;height:8px;border-radius:50%;}
+  .pill small{display:block;font-family:var(--mono);font-size:10px;color:var(--text-2);font-weight:400;margin-top:2px;}
+
+  /* ---------- Equipe ---------- */
+  .team-card{
+    display:grid;grid-template-columns:auto 1fr;gap:30px;
+    border:1px solid var(--line);border-radius:20px;
+    padding:38px;background:
+      linear-gradient(135deg, rgba(139,92,246,0.06), transparent 60%),
+      var(--bg-card);
+    align-items:center;
+  }
+  .avatar{
+    width:96px;height:96px;border-radius:18px;
+    background:linear-gradient(135deg,var(--violet),var(--indigo));
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif);font-style:italic;font-weight:800;font-size:38px;color:#fff;
+    box-shadow:0 12px 30px rgba(139,92,246,0.3);
+  }
+  .team-info h3{font-family:var(--serif);font-style:italic;font-size:25px;color:var(--text-0);}
+  .team-info .role{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--violet-soft);margin:6px 0 14px;text-transform:uppercase;}
+  .team-info p{font-size:14.5px;color:var(--text-1);max-width:520px;}
+  .team-links{display:flex;gap:12px;margin-top:18px;flex-wrap:wrap;}
+  .team-links a{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--line);padding:9px 16px;border-radius:8px;
+    font-size:13px;font-weight:500;color:var(--text-0);
+    transition:border-color .2s, transform .2s;
+  }
+  .team-links a:hover{border-color:var(--violet-soft);transform:translateY(-2px);}
+  @media (max-width:640px){ .team-card{grid-template-columns:1fr;text-align:center;} .team-info p{margin:0 auto;} .team-links{justify-content:center;} }
+
+  /* ---------- CTA final ---------- */
+  .cta-final{
+    border-radius:26px;
+    padding:70px 50px;
+    text-align:center;
+    background:
+      radial-gradient(ellipse 600px 300px at 50% -20%, rgba(139,92,246,0.3), transparent 70%),
+      linear-gradient(160deg, var(--bg-2), var(--bg-0));
+    border:1px solid var(--line);
+    position:relative;overflow:hidden;
+  }
+  .cta-final h2{
+    font-family:var(--serif);font-style:italic;font-weight:800;
+    font-size:clamp(28px,4vw,44px);color:var(--text-0);margin-bottom:16px;
+  }
+  .cta-final p{color:var(--text-1);font-size:16px;margin-bottom:34px;}
+  .cta-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+
+  /* ---------- Footer ---------- */
+  footer{padding:48px 0 60px;border-top:1px solid var(--line-soft);margin-top:40px;}
+  .footer-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px;}
+  .footer-row .brand-name{font-size:15px;}
+  .footer-links{display:flex;gap:22px;font-size:13.5px;color:var(--text-2);flex-wrap:wrap;}
+  .footer-links a:hover{color:var(--text-0);}
+  .footer-note{font-size:12.5px;color:var(--text-2);margin-top:18px;font-family:var(--mono);}
+
+  ::selection{background:rgba(139,92,246,0.35);}
+  :focus-visible{outline:2px solid var(--violet-soft);outline-offset:3px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .verdict-face, .verdict-ring{animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div class="brand-name">Quarere Verum<span>DETECÇÃO DE FAKE NEWS</span></div>
+    </div>
+    <nav class="links">
+      <a href="#problema">O problema</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#demonstracao">Demonstração</a>
+      <a href="#stack">Stack</a>
+      <a href="#equipe">Equipe</a>
+      <a class="btn-ghost-nav" href="https://projeto-unifil.onrender.com/" target="_blank" rel="noopener">Acessar plataforma</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <span class="eyebrow">Projeto acadêmico · UNIFIL</span>
+      <h1>Em um mar de informação,<br><em>busque a verdade.</em></h1>
+      <p class="lede">
+        <strong>Quarere Verum</strong> — do latim, "buscar a verdade" — é uma plataforma que cruza notícias e
+        afirmações com bases oficiais de fact-checking e inteligência artificial generativa, entregando um
+        veredito claro: verdadeiro, falso ou inconclusivo.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://projeto-unifil.onrender.com/" target="_blank" rel="noopener">Acessar a plataforma →</a>
+        <a class="btn btn-secondary" href="https://github.com/PedroHcRosa/Projeto_Unifil" target="_blank" rel="noopener">Ver código no GitHub</a>
+      </div>
+      <div class="trust-row">
+        <div class="stat"><b>2 fontes</b><br>Google Fact Check + Gemini AI</div>
+        <div class="stat"><b>3 veredictos</b><br>Verdadeiro · Falso · Inconclusivo</div>
+        <div class="stat"><b>100%</b><br>código aberto</div>
+      </div>
+    </div>
+
+    <div class="verdict-stage">
+      <div class="verdict-ring" aria-hidden="true"></div>
+      <div class="verdict-card" aria-hidden="true">
+        <div class="verdict-face front">
+          <div class="verdict-icon">✓</div>
+          <div class="verdict-word">Verum</div>
+          <div class="verdict-sub">VERDADEIRO</div>
+        </div>
+        <div class="verdict-face back">
+          <div class="verdict-icon">✕</div>
+          <div class="verdict-word">Falsum</div>
+          <div class="verdict-sub">FALSO</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="dline"></div><div class="dtoken">QUAERE VERUM</div><div class="dline"></div></div>
+
+  <!-- O PROBLEMA -->
+  <section id="problema" class="problem">
+    <div class="section-head">
+      <span class="eyebrow">O problema</span>
+      <h2>A desinformação se espalha mais rápido do que a verdade.</h2>
+    </div>
+    <div class="problem-grid">
+      <div>
+        <p>
+          Boatos, manchetes manipuladas e afirmações fora de contexto circulam diariamente em redes sociais e
+          aplicativos de mensagem, muitas vezes mais rápido do que qualquer checagem humana conseguiria acompanhar.
+        </p>
+        <p>
+          O <strong>Quarere Verum</strong> nasceu como projeto acadêmico para explorar como IA generativa e bases de
+          dados oficiais de fact-checking podem atuar como uma <em>primeira camada de triagem</em> — sem substituir
+          o trabalho de jornalistas e agências especializadas, mas ajudando qualquer pessoa a pausar antes de
+          compartilhar.
+        </p>
+      </div>
+      <div class="problem-stats">
+        <div class="stat-card">
+          <div class="num">2<span>x</span></div>
+          <div class="lbl">camadas de verificação cruzada — base factual + IA generativa</div>
+        </div>
+        <div class="stat-card">
+          <div class="num"><span>&lt;</span>30s</div>
+          <div class="lbl">tempo médio de resposta para gerar um veredito</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="dline"></div><div class="dtoken">VERITAS</div><div class="dline"></div></div>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona">
+    <div class="section-head">
+      <span class="eyebrow">Como funciona</span>
+      <h2>Três etapas entre a dúvida e o veredito.</h2>
+      <p>Um fluxo simples de ponta a ponta — do texto bruto até uma resposta fundamentada.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="idx">01 — ENTRADA</span>
+        <h3>Envie sua dúvida</h3>
+        <p>Cole o link de uma notícia ou escreva diretamente a afirmação que você quer verificar.</p>
+        <span class="step-connector">→</span>
+      </div>
+      <div class="step">
+        <span class="idx">02 — CRUZAMENTO</span>
+        <h3>Checagem em duas frentes</h3>
+        <p>O conteúdo é consultado na <strong>Google Fact Check Tools API</strong> e analisado pela <strong>IA do Gemini</strong> como camada complementar.</p>
+        <span class="step-connector">→</span>
+      </div>
+      <div class="step">
+        <span class="idx">03 — VEREDITO</span>
+        <h3>Resposta consolidada</h3>
+        <p>Você recebe um status claro — verdadeiro, falso ou inconclusivo — com explicação, fontes e claims relacionados.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="dline"></div><div class="dtoken">IN ACTU</div><div class="dline"></div></div>
+
+  <!-- DEMONSTRAÇÃO -->
+  <section id="demonstracao">
+    <div class="section-head">
+      <span class="eyebrow">Veja em ação</span>
+      <h2>A plataforma, do pedido à resposta.</h2>
+    </div>
+    <div class="shots">
+      <div class="shot-card">
+        <div class="frame">
+          <div class="frame-bar"><span></span><span></span><span></span></div>
+          <img src="assets/screenshot-home.png" alt="Tela inicial do Quarere Verum, com campo para inserir notícia ou dúvida">
+        </div>
+        <div class="shot-caption">
+          <span class="tag">Tela inicial</span>
+          <h4>Insira sua notícia ou dúvida</h4>
+          <p>Campo único de entrada: cole uma URL iniciada com "https" ou digite a afirmação que deseja checar.</p>
+        </div>
+      </div>
+      <div class="shot-card">
+        <div class="frame">
+          <div class="frame-bar"><span></span><span></span><span></span></div>
+          <img src="assets/screenshot-result.png" alt="Tela de resultado da verificação, mostrando status falso e claims relacionados">
+        </div>
+        <div class="shot-caption">
+          <span class="tag">Resultado</span>
+          <h4>Veredito com explicação e fontes</h4>
+          <p>Status geral, explicação gerada pela IA e a lista de claims encontrados em fontes de fact-checking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="dline"></div><div class="dtoken">TECH STACK</div><div class="dline"></div></div>
+
+  <!-- STACK -->
+  <section id="stack">
+    <div class="section-head">
+      <span class="eyebrow">Sob o capô</span>
+      <h2>Construído com ferramentas simples e robustas.</h2>
+    </div>
+    <div class="stack-row">
+      <div class="pill"><span class="dot" style="background:#3776AB"></span>Python<small>linguagem principal</small></div>
+      <div class="pill"><span class="dot" style="background:#fff"></span>Flask<small>framework web</small></div>
+      <div class="pill"><span class="dot" style="background:#07405E"></span>SQLite<small>persistência de dados</small></div>
+      <div class="pill"><span class="dot" style="background:#4285F4"></span>Google Gemini<small>análise por IA generativa</small></div>
+      <div class="pill"><span class="dot" style="background:#34A853"></span>Fact Check Tools API<small>base factual oficial</small></div>
+      <div class="pill"><span class="dot" style="background:#8b5cf6"></span>Render<small>hospedagem / deploy</small></div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="dline"></div><div class="dtoken">AUCTOR</div><div class="dline"></div></div>
+
+  <!-- EQUIPE -->
+  <section id="equipe">
+    <div class="section-head">
+      <span class="eyebrow">Quem está por trás</span>
+      <h2>Um projeto, um desenvolvedor.</h2>
+    </div>
+    <div class="team-card">
+      <div class="avatar">P</div>
+      <div class="team-info">
+        <h3>Pedro H. C. Rosa</h3>
+        <div class="role">Idealização, desenvolvimento &amp; deploy</div>
+        <p>
+          Estudante da Universidade Filadélfia (UNIFIL) e criador do Quarere Verum, projeto que combina
+          desenvolvimento web e inteligência artificial aplicada ao combate à desinformação.
+        </p>
+        <div class="team-links">
+          <a href="https://github.com/PedroHcRosa" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/pedrocarmezinirosa/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a href="https://github.com/PedroHcRosa/Projeto_Unifil#readme" target="_blank" rel="noopener">Documentação técnica ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section>
+    <div class="cta-final">
+      <span class="eyebrow" style="margin-bottom:18px;">Pronto para verificar?</span>
+      <h2>Antes de compartilhar,<br>quaere verum.</h2>
+      <p>Teste agora a plataforma com uma notícia recente ou uma afirmação que você tenha visto circulando por aí.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://projeto-unifil.onrender.com/" target="_blank" rel="noopener">Acessar a plataforma →</a>
+        <a class="btn btn-secondary" href="https://github.com/PedroHcRosa/Projeto_Unifil" target="_blank" rel="noopener">Explorar o repositório</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div class="brand-name">Quarere Verum</div>
+    <div class="footer-links">
+      <a href="https://projeto-unifil.onrender.com/" target="_blank" rel="noopener">Plataforma</a>
+      <a href="https://github.com/PedroHcRosa/Projeto_Unifil#readme" target="_blank" rel="noopener">Documentação</a>
+      <a href="https://github.com/PedroHcRosa" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/pedrocarmezinirosa/" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+  <div class="wrap footer-note">© 2026 Quarere Verum — Projeto acadêmico desenvolvido para a Universidade Filadélfia (UNIFIL).</div>
+</footer>
+
+</body>
+</html>
